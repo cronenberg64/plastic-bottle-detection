@@ -1,0 +1,66 @@
+# config/params.yaml
+#
+# Parameter configuration for the plastic_bottle_detection pipeline.
+#
+# How to use
+# ----------
+# This file is loaded automatically by the launch file.
+# You can also override individual parameters at launch time:
+#   ros2 launch plastic_bottle_detection bottle_detection.launch.py \
+#       confidence_threshold:=0.7
+#
+# Parameter Namespaces
+# --------------------
+# In ROS2, each node gets its own parameter namespace.
+# The top-level key (e.g. "bottle_detector") must match the `name:` field
+# set for the node in the launch file.  ROS2 reads ros__parameters under
+# that key and applies them to the matching node.
+
+bottle_detector:
+  ros__parameters:
+
+    # Path to the YOLOv8 weights file.
+    # "yolov8n.pt" = nano model (fastest, 80 COCO classes, ~6 MB).
+    # If the file does not exist locally, ultralytics will download it.
+    # You can also use: yolov8s.pt (small), yolov8m.pt (medium), etc.
+    # Larger models are more accurate but slower.
+    model_path: "yolov8n.pt"
+
+    # Minimum confidence score (0.0 to 1.0) to publish a detection.
+    # Lower values catch more bottles but also produce more false positives.
+    # Higher values are more precise but may miss partially occluded bottles.
+    # Start with 0.5 and tune based on your testing results.
+    confidence_threshold: 0.5
+
+    # Which COCO class to detect.
+    # COCO has 80 classes (0-79).  Class 39 is "bottle".
+    # Change this string to detect a different object class.
+    # Run: python3 -c "from ultralytics import YOLO; m=YOLO('yolov8n.pt'); print(m.names)"
+    # to see all available class names.
+    target_class_name: "bottle"
+
+    # Whether to publish the annotated debug image.
+    # Set to false on a robot with limited bandwidth or CPU to save resources.
+    # Set to true when testing to visualise detections in rqt_image_view.
+    publish_annotated: true
+
+depth_extractor:
+  ros__parameters:
+
+    # Size of the NxN pixel patch used for median depth sampling.
+    # Larger patches are more robust to noise but may span across the
+    # object boundary if the bottle is small in the image.
+    # 5 (5x5 = 25 pixels) is a good default for bottles at 0.5-3 m range.
+    depth_patch_size: 5
+
+    # Maximum valid depth in metres.
+    # Detections with depth > max_depth_meters are discarded.
+    # RealSense D435 is rated for ~3 m indoor depth accuracy; 5.0 m is
+    # a reasonable soft limit.
+    max_depth_meters: 5.0
+
+    # Minimum valid depth in metres.
+    # Detections with depth < min_depth_meters are discarded.
+    # Very close objects (< 0.1 m) produce unreliable depth readings due
+    # to the stereo camera's minimum baseline constraint.
+    min_depth_meters: 0.1

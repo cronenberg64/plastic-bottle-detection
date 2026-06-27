@@ -1,0 +1,5 @@
+# Package marker file — do not delete.
+#
+# ROS2's ament index requires an empty file whose name matches the package name
+# inside the resource/ directory.  This file tells `ros2 pkg list` that this
+# package exists in the workspace.
